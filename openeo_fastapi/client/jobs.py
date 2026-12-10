@@ -203,6 +203,23 @@ class JobsRegister(EndpointRegister):
             },
         )
 
+    def _get_owned_job(self, job_id: uuid.UUID, user: User) -> "Job":
+        """Return the job if it exists and belongs to `user`, otherwise 404.
+
+        Another user's job is reported exactly like a missing one, so the
+        response does not reveal whether a job ID exists.
+        """
+        job = get(get_model=Job, primary_key=job_id)
+        if not job or user is None or str(job.user_id) != str(user.user_id):
+            raise HTTPException(
+                status_code=404,
+                detail=Error(
+                    code="JobNotFound",
+                    message=f"The batch job '{job_id}' does not exist.",
+                ),
+            )
+        return job
+
     def update_job(
         self,
         job_id: uuid.UUID,
@@ -223,9 +240,15 @@ class JobsRegister(EndpointRegister):
             Response: A general FastApi response to signify the changes where made as expected.
         """
         # Patch the job with any changes
-        job = get(get_model=Job, primary_key=job_id)
-        # TODO Add check to ensure user owns job.
-        # TODO Add job locked raise if status is running or queued.
+        job = self._get_owned_job(job_id, user)
+        if job.status in (Status.queued, Status.running):
+            raise HTTPException(
+                status_code=400,
+                detail=Error(
+                    code="JobLocked",
+                    message="The job is queued or running and cannot be modified.",
+                ),
+            )
         patched_job = job.patch(body)
 
         # Call engine modify with a new model!
@@ -253,11 +276,7 @@ class JobsRegister(EndpointRegister):
         Returns:
             BatchJob: The metadata for the requested BatchJob.
         """
-        job = get(get_model=Job, primary_key=job_id)
-        if not job:
-            raise HTTPException(
-                status_code=404, detail=f"No job found with id: {job_id}"
-            )
+        job = self._get_owned_job(job_id, user)
 
         return BatchJob(id=job.job_id.__str__(), **job.dict())
 
