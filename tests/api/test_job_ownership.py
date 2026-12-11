@@ -28,8 +28,13 @@ def _create_job(test_app, job_post, app_settings):
 
 
 def test_get_job_of_other_user_is_404(
-    mocked_oidc_config, mocked_oidc_userinfo, mocked_get_oidc_jwks,
-    mocked_validate_token, job_post, core_api, app_settings,
+    mocked_oidc_config,
+    mocked_oidc_userinfo,
+    mocked_get_oidc_jwks,
+    mocked_validate_token,
+    job_post,
+    core_api,
+    app_settings,
 ):
     test_app = TestClient(core_api.app)
     job_id = _create_job(test_app, job_post, app_settings)
@@ -41,8 +46,13 @@ def test_get_job_of_other_user_is_404(
 
 
 def test_update_job_of_other_user_is_404_and_unchanged(
-    mocked_oidc_config, mocked_oidc_userinfo, mocked_get_oidc_jwks,
-    mocked_validate_token, job_post, core_api, app_settings,
+    mocked_oidc_config,
+    mocked_oidc_userinfo,
+    mocked_get_oidc_jwks,
+    mocked_validate_token,
+    job_post,
+    core_api,
+    app_settings,
 ):
     test_app = TestClient(core_api.app)
     job_id = _create_job(test_app, job_post, app_settings)
@@ -61,17 +71,28 @@ def test_update_job_of_other_user_is_404_and_unchanged(
 
 
 def test_missing_job_is_404(
-    mocked_oidc_config, mocked_oidc_userinfo, mocked_get_oidc_jwks,
-    mocked_validate_token, core_api, app_settings,
+    mocked_oidc_config,
+    mocked_oidc_userinfo,
+    mocked_get_oidc_jwks,
+    mocked_validate_token,
+    core_api,
+    app_settings,
 ):
     test_app = TestClient(core_api.app)
-    resp = test_app.get(f"{app_settings.OPENEO_PREFIX}/jobs/{uuid.uuid4()}", headers=AUTH)
+    resp = test_app.get(
+        f"{app_settings.OPENEO_PREFIX}/jobs/{uuid.uuid4()}", headers=AUTH
+    )
     assert resp.status_code == 404
 
 
 def test_update_running_job_is_locked(
-    mocked_oidc_config, mocked_oidc_userinfo, mocked_get_oidc_jwks,
-    mocked_validate_token, job_post, core_api, app_settings,
+    mocked_oidc_config,
+    mocked_oidc_userinfo,
+    mocked_get_oidc_jwks,
+    mocked_validate_token,
+    job_post,
+    core_api,
+    app_settings,
 ):
     test_app = TestClient(core_api.app)
     job_id = _create_job(test_app, job_post, app_settings)
