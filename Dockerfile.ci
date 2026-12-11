@@ -34,7 +34,7 @@ USER runner
 
 RUN poetry install --with dev
 
-RUN .venv/bin/pip install git+https://github.com/Eurac-Research-Institute-for-EO/openeo-processes-dask.git@v2026.7.1-eurac.1
+RUN poetry run python -m pip install git+https://github.com/Eurac-Research-Institute-for-EO/openeo-processes-dask.git@v2026.7.1-eurac-dev.7
 
 RUN poetry run pre-commit run --all-files
 

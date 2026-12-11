@@ -4,7 +4,7 @@ Classes:
     - ProcessRegister: Framework for defining and extending the logic for working with Processes and Process Graphs.
 
 Patched to import process specs from EURAC's openeo-processes-dask fork
-(v2026.7.1-eurac-dev.1) instead of the upstream openeo-processes-dask-slim.
+(v2026.7.1-eurac-dev.7) instead of the upstream openeo-processes-dask-slim.
 """
 
 import datetime
